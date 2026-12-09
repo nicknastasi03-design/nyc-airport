@@ -1,0 +1,208 @@
+import { NextRequest, NextResponse } from "next/server";
+
+export const maxDuration = 30;
+
+const SUBWAY_ALERTS_URL =
+  "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/camsys%2Fsubway-alerts.json";
+const LIRR_ALERTS_URL =
+  "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/camsys%2Flirr-alerts.json";
+
+interface MtaEntity {
+  id?: string;
+  alert?: {
+    informed_entity?: Array<{ route_id?: string }>;
+    header_text?: { translation?: Array<{ text?: string }> };
+    effect?: string;
+  };
+}
+
+async function fetchJson<T>(url: string): Promise<T> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const res = await fetch(url, {
+      headers: { Accept: "application/json", "User-Agent": "NYCAirport/1.0" },
+      signal: controller.signal,
+      next: { revalidate: 60 },
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return (await res.json()) as T;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function GET(request: NextRequest) {
+  const origin = request.nextUrl.searchParams.get("origin") || "brooklyn";
+  const airport = request.nextUrl.searchParams.get("airport") || "JFK";
+
+  const [subRes, lirrRes] = await Promise.allSettled([
+    fetchJson<{ entity?: MtaEntity[] }>(SUBWAY_ALERTS_URL),
+    fetchJson<{ entity?: MtaEntity[] }>(LIRR_ALERTS_URL),
+  ]);
+
+  const subwayAlerts = (subRes.status === "fulfilled" ? subRes.value.entity || [] : []).map((e) => ({
+    id: e.id || "",
+    routes: (e.alert?.informed_entity || []).map((x) => x.route_id).filter(Boolean) as string[],
+    header: e.alert?.header_text?.translation?.[0]?.text || "",
+    effect: e.alert?.effect || "ALERT",
+  }));
+
+  const lirrAlerts = (lirrRes.status === "fulfilled" ? lirrRes.value.entity || [] : []).map((e) => ({
+    id: e.id || "",
+    header: e.alert?.header_text?.translation?.[0]?.text || "",
+    effect: e.alert?.effect || "ALERT",
+  }));
+
+  const findRouteAlerts = (routes: string[]) =>
+    subwayAlerts.filter((a) => a.routes.some((r) => routes.includes(r))).slice(0, 3);
+
+  const lirrHasDelay = lirrAlerts.some((a) =>
+    /delay|suspend|cancel|jamaica|atlantic|penn|grand central/i.test(a.header)
+  );
+
+  type RouteOption = {
+    id: string;
+    name: string;
+    steps: string;
+    estMins: number;
+    cost: string;
+    status: "Good" | "Caution" | "Delayed";
+    alerts: string[];
+    badge: string;
+  };
+
+  const routes: RouteOption[] = [];
+
+  if (airport === "JFK") {
+    const aAlerts = findRouteAlerts(["A"]);
+    const eAlerts = findRouteAlerts(["E"]);
+    const bqAlerts = findRouteAlerts(["2", "3", "B", "Q"]);
+
+    if (origin === "brooklyn") {
+      routes.push({
+        id: "lirr-atlantic",
+        name: "LIRR (Atlantic Terminal) → Jamaica → AirTrain",
+        steps: "B/Q/2/3 to Atlantic → LIRR to Jamaica (19m) → AirTrain",
+        estMins: lirrHasDelay ? 58 : 42,
+        cost: "$13.50–$15.50",
+        status: lirrHasDelay ? "Caution" : "Good",
+        alerts: lirrAlerts.slice(0, 2).map((a) => a.header),
+        badge: lirrHasDelay ? "Check LIRR" : "Fastest",
+      });
+      routes.push({
+        id: "a-howard",
+        name: "A Train (Far Rockaway) → Howard Beach → AirTrain",
+        steps: "Subway to Nostrand/Hoyt-Schermerhorn → A to Howard Beach → AirTrain",
+        estMins: aAlerts.length ? 75 : 58,
+        cost: "$11.40",
+        status: aAlerts.length ? "Caution" : "Good",
+        alerts: aAlerts.map((a) => a.header),
+        badge: "Cheapest",
+      });
+      routes.push({
+        id: "e-sutphin",
+        name: "2/3/B/Q → E Train → Sutphin Blvd → AirTrain",
+        steps: "Connect to E train → Sutphin Blvd-Archer Av → AirTrain",
+        estMins: eAlerts.length || bqAlerts.length ? 78 : 65,
+        cost: "$11.40",
+        status: eAlerts.length ? "Caution" : "Good",
+        alerts: [...eAlerts, ...bqAlerts].slice(0, 2).map((a) => a.header),
+        badge: "Backup",
+      });
+    } else {
+      routes.push({
+        id: "lirr-penn",
+        name: "LIRR (Penn / Grand Central) → Jamaica → AirTrain",
+        steps: "LIRR CityTicket/Peak to Jamaica (20m) → JFK AirTrain",
+        estMins: lirrHasDelay ? 52 : 36,
+        cost: "$13.50–$15.50",
+        status: lirrHasDelay ? "Caution" : "Good",
+        alerts: lirrAlerts.slice(0, 2).map((a) => a.header),
+        badge: lirrHasDelay ? "Check LIRR" : "Fastest",
+      });
+      routes.push({
+        id: "e-sutphin",
+        name: "E Train → Sutphin Blvd-Archer Av → AirTrain",
+        steps: "Direct E train from Midtown → Sutphin Blvd → AirTrain",
+        estMins: eAlerts.length ? 68 : 54,
+        cost: "$11.40",
+        status: eAlerts.length ? "Caution" : "Good",
+        alerts: eAlerts.map((a) => a.header),
+        badge: "Cheapest",
+      });
+      routes.push({
+        id: "a-howard",
+        name: "A Train (Far Rockaway) → Howard Beach → AirTrain",
+        steps: "Direct A train from Lower Manhattan/Penn → Howard Beach → AirTrain",
+        estMins: aAlerts.length ? 74 : 62,
+        cost: "$11.40",
+        status: aAlerts.length ? "Caution" : "Good",
+        alerts: aAlerts.map((a) => a.header),
+        badge: "One-Seat",
+      });
+    }
+  } else if (airport === "LGA") {
+    const efmrAlerts = findRouteAlerts(["E", "F", "M", "R", "7"]);
+    const nqAlerts = findRouteAlerts(["N", "W", "Q", "2", "3"]);
+
+    routes.push({
+      id: "q70-jackson",
+      name: "Subway to Jackson Hts → Free Q70 LaGuardia Link",
+      steps: "E/F/M/R/7 to 74 St-Jackson Hts → Free Q70 SBS nonstop to LGA",
+      estMins: efmrAlerts.length ? 62 : origin === "brooklyn" ? 54 : 38,
+      cost: "$2.90",
+      status: efmrAlerts.length ? "Caution" : "Good",
+      alerts: efmrAlerts.map((a) => a.header),
+      badge: "Fastest & $2.90",
+    });
+    routes.push({
+      id: "m60-125",
+      name: "M60 SBS (125th St / Astoria Blvd) → LGA",
+      steps: "2/3/4/5/6/A/B/C/D to 125 St (or N/W to Astoria Blvd) → M60 SBS",
+      estMins: nqAlerts.length ? 68 : 52,
+      cost: "$2.90",
+      status: nqAlerts.length ? "Caution" : "Good",
+      alerts: nqAlerts.map((a) => a.header),
+      badge: "Uptown / Astoria",
+    });
+  } else {
+    const aceAlerts = findRouteAlerts(["A", "C", "E", "1", "2", "3"]);
+    routes.push({
+      id: "njt-penn",
+      name: "NJ Transit (Penn Station) → EWR AirTrain",
+      steps: "Subway to Penn Station → NJ Transit NEC/NJCL to Newark Airport → AirTrain",
+      estMins: aceAlerts.length ? 55 : origin === "brooklyn" ? 52 : 36,
+      cost: "~$16.00",
+      status: aceAlerts.length ? "Caution" : "Good",
+      alerts: aceAlerts.map((a) => a.header),
+      badge: "Fastest",
+    });
+    routes.push({
+      id: "path-newark",
+      name: "PATH (WTC) → Newark Penn → NJT / Bus 62",
+      steps: "PATH from WTC to Newark Penn (22m) → Bus 62 or 1-stop NJT to EWR",
+      estMins: 58,
+      cost: "$4.60–$11",
+      status: "Good",
+      alerts: [],
+      badge: "Cheapest",
+    });
+  }
+
+  routes.sort((a, b) => a.estMins - b.estMins);
+
+  return NextResponse.json(
+    {
+      origin,
+      airport,
+      routes,
+      feedsOk: {
+        subway: subRes.status === "fulfilled",
+        lirr: lirrRes.status === "fulfilled",
+      },
+      checkedAt: new Date().toISOString(),
+    },
+    { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=180" } }
+  );
+}

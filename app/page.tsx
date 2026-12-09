@@ -1,68 +1,243 @@
-import Image from "next/image";
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  AlertTriangle,
+  ArrowUpRight,
+  CheckCircle2,
+  Clock,
+  MapPin,
+  Plane,
+  RefreshCw,
+  TrainFront,
+} from "lucide-react";
+import MotionShell from "@/components/MotionShell";
+
+interface RouteOption {
+  id: string;
+  name: string;
+  steps: string;
+  estMins: number;
+  cost: string;
+  status: "Good" | "Caution" | "Delayed";
+  alerts: string[];
+  badge: string;
+}
+
+interface AirportResponse {
+  origin: string;
+  airport: string;
+  routes: RouteOption[];
+  checkedAt: string;
+}
 
 export default function Home() {
+  const [origin, setOrigin] = useState<"brooklyn" | "manhattan">("brooklyn");
+  const [airport, setAirport] = useState<"JFK" | "LGA" | "EWR">("JFK");
+  const [loading, setLoading] = useState(false);
+  const [data, setData] = useState<AirportResponse | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
+  const loadRoutes = useCallback(async (orig: string, air: string) => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setLoading(true);
+    try {
+      const res = await fetch(
+        `/api/airport?origin=${encodeURIComponent(orig)}&airport=${encodeURIComponent(air)}`,
+        { signal: controller.signal }
+      );
+      if (res.ok) setData((await res.json()) as AirportResponse);
+    } catch (e) {
+      if (e instanceof DOMException && e.name === "AbortError") return;
+    } finally {
+      if (abortRef.current === controller) setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadRoutes(origin, airport);
+  }, [origin, airport, loadRoutes]);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
+    <div className="min-h-screen overflow-x-hidden">
+      <MotionShell />
+      <header className="sticky top-0 z-30 border-b border-[#bfd0e6] bg-white">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
+          <div className="flex items-baseline gap-2 min-w-0">
+            <span className="dk-display text-lg sm:text-xl font-bold text-[#102541] whitespace-nowrap">
+              NYC Airport
+            </span>
+            <span className="hidden sm:inline font-mono text-[11px] uppercase tracking-widest text-[#1557a0]">
+              airport.nycsubway.app
+            </span>
+          </div>
+
+          <nav className="flex shrink-0 items-center gap-2.5 sm:gap-3 text-xs font-medium text-[#53657d]">
+            <a href="https://nycsubway.app" className="inline-flex items-center gap-1 hover:underline">
+              <TrainFront className="h-3.5 w-3.5 text-[#1557a0]" />
+              Subway
+            </a>
+            <a href="https://crowd.nycsubway.app" className="hover:underline">
+              Crowds
+            </a>
+            <a href="https://pitstop.nycsubway.app" className="hidden sm:inline hover:underline">
+              Pitstop
+            </a>
             <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              href="https://www.checkmyblock.me"
+              className="inline-flex items-center gap-1 font-semibold text-[#102541] hover:underline"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+              <MapPin className="h-3.5 w-3.5 text-[#1557a0]" />
+              CheckMyBlock
+              <ArrowUpRight className="h-3 w-3 opacity-60" />
+            </a>
+          </nav>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
+      </header>
+
+      <main className="mx-auto max-w-5xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14 space-y-8">
+        <section className="grid gap-8 border-b border-[#bfd0e6] pb-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
+          <div className="space-y-3">
+            <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#1557a0]">
+              Live MTA + LIRR + Bus Comparator
+            </div>
+            <h1 data-reveal-text className="dk-display text-4xl font-semibold text-[#102541] sm:text-5xl">
+              <span className="line-mask">
+                <span className="reveal-item">Fastest way to</span>
+              </span>
+              <span className="line-mask">
+                <span className="reveal-item">JFK, LGA &amp; EWR.</span>
+              </span>
+            </h1>
+            <p className="max-w-xl text-base leading-relaxed text-[#53657d]">
+              Checks live MTA Subway &amp; LIRR alerts in real time so you pick the fastest rail or
+              bus route instead of guessing—or paying $90 for an Uber.
+            </p>
+          </div>
+
+          <div className="space-y-3">
+            <div className="grid grid-cols-3 border border-[#bfd0e6] bg-white">
+              {(["JFK", "LGA", "EWR"] as const).map((a) => (
+                <button
+                  key={a}
+                  type="button"
+                  onClick={() => setAirport(a)}
+                  className={`flex items-center justify-center gap-1.5 py-3 text-sm font-bold border-r last:border-r-0 border-[#bfd0e6] ${
+                    airport === a ? "bg-[#1557a0] text-white" : "text-[#102541] hover:bg-[#d7e5f7]"
+                  }`}
+                >
+                  <Plane className="h-3.5 w-3.5" />
+                  {a}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-center justify-between gap-2">
+              <div className="inline-flex border border-[#bfd0e6] bg-white p-1 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setOrigin("brooklyn")}
+                  className={`px-3 py-1 font-semibold ${
+                    origin === "brooklyn" ? "bg-[#102541] text-white" : "text-[#53657d]"
+                  }`}
+                >
+                  From Brooklyn
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setOrigin("manhattan")}
+                  className={`px-3 py-1 font-semibold ${
+                    origin === "manhattan" ? "bg-[#102541] text-white" : "text-[#53657d]"
+                  }`}
+                >
+                  From Manhattan
+                </button>
+              </div>
+
+              <button
+                type="button"
+                data-magnetic="0.25"
+                onClick={() => loadRoutes(origin, airport)}
+                className="inline-flex items-center gap-1.5 border border-[#bfd0e6] bg-white px-3 py-1.5 text-xs font-bold text-[#1557a0]"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+                Refresh
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {data && (
+          <section aria-live="polite" aria-busy={loading} className="space-y-3">
+            {data.routes.map((r, idx) => (
+              <div
+                key={r.id}
+                className={`border bg-white p-5 space-y-2.5 ${
+                  idx === 0 ? "border-[#1557a0] border-2" : "border-[#bfd0e6]"
+                }`}
+              >
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="bg-[#d7e5f7] px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#1557a0]">
+                        {r.badge}
+                      </span>
+                      <span
+                        className={`inline-flex items-center gap-1 font-mono text-[11px] font-bold ${
+                          r.status === "Good" ? "text-emerald-700" : "text-amber-700"
+                        }`}
+                      >
+                        {r.status === "Good" ? (
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                        ) : (
+                          <AlertTriangle className="h-3.5 w-3.5" />
+                        )}
+                        {r.status === "Good" ? "No Active Alerts" : "Active MTA Alert"}
+                      </span>
+                    </div>
+                    <h2 className="dk-display mt-1.5 text-xl font-semibold text-[#102541]">
+                      {r.name}
+                    </h2>
+                  </div>
+
+                  <div className="text-right font-mono">
+                    <div className="flex items-center justify-end gap-1 text-xl font-bold text-[#102541]">
+                      <Clock className="h-4 w-4 text-[#1557a0]" />~{r.estMins}m
+                    </div>
+                    <div className="text-xs text-[#53657d]">{r.cost}</div>
+                  </div>
+                </div>
+
+                <p className="text-sm text-[#53657d]">{r.steps}</p>
+
+                {r.alerts.length > 0 && (
+                  <div className="border-t border-[#bfd0e6] pt-2 space-y-1">
+                    {r.alerts.map((al, i) => (
+                      <div key={i} className="bg-amber-50 px-3 py-1.5 text-xs text-amber-900">
+                        {al}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </section>
+        )}
+
+        <footer className="mt-14 flex flex-wrap items-center justify-between gap-2 border-t border-[#bfd0e6] pt-6 text-xs text-[#53657d]">
+          <span>Built by Drevic — Need a custom web app or site?</span>
           <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
+            href="https://drevic.com?ref=airport"
             target="_blank"
-            rel="noopener noreferrer"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 font-semibold text-[#1557a0] hover:underline"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
+            drevic.com
+            <ArrowUpRight className="h-3.5 w-3.5" />
           </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+        </footer>
       </main>
     </div>
   );
