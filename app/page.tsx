@@ -57,7 +57,8 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    loadRoutes(origin, airport);
+    const t = setTimeout(() => loadRoutes(origin, airport), 0);
+    return () => clearTimeout(t);
   }, [origin, airport, loadRoutes]);
 
   return (
