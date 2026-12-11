@@ -30,6 +30,7 @@ interface AirportResponse {
   airport: string;
   routes: RouteOption[];
   checkedAt: string;
+  feedsOk?: { subway: boolean; lirr: boolean };
 }
 
 export default function Home() {
@@ -171,9 +172,29 @@ export default function Home() {
           </div>
         </section>
 
+        {data && data.feedsOk && (!data.feedsOk.subway || !data.feedsOk.lirr) && (
+          <div
+            role="status"
+            className="border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900"
+          >
+            Some city data didn&apos;t load (
+            {[!data.feedsOk.subway && "MTA subway alerts", !data.feedsOk.lirr && "LIRR alerts"]
+              .filter(Boolean)
+              .join(", ")}
+            ). Try again in a minute.
+          </div>
+        )}
+
         {data && (
           <section aria-live="polite" aria-busy={loading} className="space-y-3">
-            {data.routes.map((r, idx) => (
+            {data.routes.map((r, idx) => {
+              const alertsUnknown =
+                r.id === "path-newark"
+                  ? false
+                  : r.id.startsWith("lirr")
+                  ? data.feedsOk?.lirr === false
+                  : data.feedsOk?.subway === false;
+              return (
               <div
                 key={r.id}
                 className={`border bg-white p-5 space-y-2.5 ${
@@ -188,15 +209,23 @@ export default function Home() {
                       </span>
                       <span
                         className={`inline-flex items-center gap-1 font-mono text-[11px] font-bold ${
-                          r.status === "Good" ? "text-emerald-700" : "text-amber-700"
+                          alertsUnknown
+                            ? "text-[#53657d]"
+                            : r.status === "Good"
+                            ? "text-emerald-700"
+                            : "text-amber-700"
                         }`}
                       >
-                        {r.status === "Good" ? (
+                        {r.status === "Good" && !alertsUnknown ? (
                           <CheckCircle2 className="h-3.5 w-3.5" />
                         ) : (
                           <AlertTriangle className="h-3.5 w-3.5" />
                         )}
-                        {r.status === "Good" ? "No Active Alerts" : "Active MTA Alert"}
+                        {alertsUnknown
+                          ? "Alert status unavailable"
+                          : r.status === "Good"
+                          ? "No Active Alerts"
+                          : "Active MTA Alert"}
                       </span>
                     </div>
                     <h2 className="dk-display mt-1.5 text-xl font-semibold text-[#102541]">
@@ -224,7 +253,8 @@ export default function Home() {
                   </div>
                 )}
               </div>
-            ))}
+              );
+            })}
           </section>
         )}
 

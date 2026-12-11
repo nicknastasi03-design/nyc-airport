@@ -192,6 +192,8 @@ export async function GET(request: NextRequest) {
 
   routes.sort((a, b) => a.estMins - b.estMins);
 
+  const allOk = subRes.status === "fulfilled" && lirrRes.status === "fulfilled";
+
   return NextResponse.json(
     {
       origin,
@@ -203,6 +205,10 @@ export async function GET(request: NextRequest) {
       },
       checkedAt: new Date().toISOString(),
     },
-    { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=180" } }
+    {
+      headers: {
+        "Cache-Control": allOk ? "public, s-maxage=60, stale-while-revalidate=180" : "no-store",
+      },
+    }
   );
 }
