@@ -1,5 +1,6 @@
 "use client";
 
+import { BASE } from "@/lib/base";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
@@ -45,7 +46,7 @@ export default function Home() {
     setLoading(true);
     try {
       const res = await fetch(
-        `/api/airport?origin=${encodeURIComponent(orig)}&airport=${encodeURIComponent(air)}`,
+        `${BASE}/api/airport?origin=${encodeURIComponent(orig)}&airport=${encodeURIComponent(air)}`,
         { signal: controller.signal }
       );
       if (res.ok) setData((await res.json()) as AirportResponse);
