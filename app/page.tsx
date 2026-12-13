@@ -7,12 +7,11 @@ import {
   ArrowUpRight,
   CheckCircle2,
   Clock,
-  MapPin,
   Plane,
   RefreshCw,
-  TrainFront,
 } from "lucide-react";
 import MotionShell from "@/components/MotionShell";
+import ToolDrawing from "@/components/ToolDrawing";
 
 interface RouteOption {
   id: string;
@@ -66,47 +65,13 @@ export default function Home() {
   return (
     <div className="min-h-screen overflow-x-hidden">
       <MotionShell />
-      <header className="sticky top-0 z-30 border-b border-[#bfd0e6] bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
-          <div className="flex items-baseline gap-2 min-w-0">
-            <span className="dk-display text-lg sm:text-xl font-bold text-[#102541] whitespace-nowrap">
-              NYC Airport
-            </span>
-            <span className="hidden sm:inline font-mono text-[11px] uppercase tracking-widest text-[#1557a0]">
-              airport.nycsubway.app
-            </span>
-          </div>
-
-          <nav className="flex shrink-0 items-center gap-2.5 sm:gap-3 text-xs font-medium text-[#53657d]">
-            <a href="https://nycsubway.app" className="inline-flex items-center gap-1 hover:underline">
-              <TrainFront className="h-3.5 w-3.5 text-[#1557a0]" />
-              Subway
-            </a>
-            <a href="https://crowd.nycsubway.app" className="hover:underline">
-              Crowds
-            </a>
-            <a href="https://pitstop.nycsubway.app" className="hidden sm:inline hover:underline">
-              Pitstop
-            </a>
-            <a
-              href="https://www.checkmyblock.me"
-              className="inline-flex items-center gap-1 font-semibold text-[#102541] hover:underline"
-            >
-              <MapPin className="h-3.5 w-3.5 text-[#1557a0]" />
-              CheckMyBlock
-              <ArrowUpRight className="h-3 w-3 opacity-60" />
-            </a>
-          </nav>
-        </div>
-      </header>
-
       <main className="mx-auto max-w-5xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14 space-y-8">
-        <section className="grid gap-8 border-b border-[#bfd0e6] pb-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
+        <section className="grid gap-8 border-b border-[var(--c-border)] pb-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
           <div className="space-y-3">
-            <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#1557a0]">
+            <div className="text-[13px] font-semibold text-[var(--c-accent)]">
               Live MTA + LIRR + Bus Comparator
             </div>
-            <h1 data-reveal-text className="dk-display text-4xl font-semibold text-[#102541] sm:text-5xl">
+            <h1 data-reveal-text className="dk-display text-4xl font-semibold text-[var(--c-ink)] sm:text-5xl">
               <span className="line-mask">
                 <span className="reveal-item">Fastest way to</span>
               </span>
@@ -114,21 +79,22 @@ export default function Home() {
                 <span className="reveal-item">JFK, LGA &amp; EWR.</span>
               </span>
             </h1>
-            <p className="max-w-xl text-base leading-relaxed text-[#53657d]">
+            <p className="max-w-xl text-base leading-relaxed text-[var(--c-muted)]">
               Checks live MTA Subway &amp; LIRR alerts in real time so you pick the fastest rail or
               bus route instead of guessing—or paying $90 for an Uber.
             </p>
           </div>
 
           <div className="space-y-3">
-            <div className="grid grid-cols-3 border border-[#bfd0e6] bg-white">
+            <ToolDrawing className="mb-6 hidden lg:block" />
+            <div className="rounded-xl grid grid-cols-3 overflow-hidden border border-[var(--c-border)] bg-[var(--c-surface)]">
               {(["JFK", "LGA", "EWR"] as const).map((a) => (
                 <button
                   key={a}
                   type="button"
                   onClick={() => setAirport(a)}
-                  className={`flex items-center justify-center gap-1.5 py-3 text-sm font-bold border-r last:border-r-0 border-[#bfd0e6] ${
-                    airport === a ? "bg-[#1557a0] text-white" : "text-[#102541] hover:bg-[#d7e5f7]"
+                  className={`flex items-center justify-center gap-1.5 py-3 text-sm font-bold border-r last:border-r-0 border-[var(--c-border)] ${
+                    airport === a ? "nn-key text-white" : "text-[var(--c-ink)] hover:bg-[var(--c-surface-2)]"
                   }`}
                 >
                   <Plane className="h-3.5 w-3.5" />
@@ -138,12 +104,12 @@ export default function Home() {
             </div>
 
             <div className="flex items-center justify-between gap-2">
-              <div className="inline-flex border border-[#bfd0e6] bg-white p-1 text-xs">
+              <div className="rounded-xl inline-flex border border-[var(--c-border)] bg-[var(--c-surface)] p-1 text-xs">
                 <button
                   type="button"
                   onClick={() => setOrigin("brooklyn")}
-                  className={`px-3 py-1 font-semibold ${
-                    origin === "brooklyn" ? "bg-[#102541] text-white" : "text-[#53657d]"
+                  className={`rounded-md px-3 py-1 font-semibold ${
+                    origin === "brooklyn" ? "bg-[var(--c-graphite)] text-white" : "text-[var(--c-muted)]"
                   }`}
                 >
                   From Brooklyn
@@ -151,8 +117,8 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={() => setOrigin("manhattan")}
-                  className={`px-3 py-1 font-semibold ${
-                    origin === "manhattan" ? "bg-[#102541] text-white" : "text-[#53657d]"
+                  className={`rounded-md px-3 py-1 font-semibold ${
+                    origin === "manhattan" ? "bg-[var(--c-graphite)] text-white" : "text-[var(--c-muted)]"
                   }`}
                 >
                   From Manhattan
@@ -163,7 +129,7 @@ export default function Home() {
                 type="button"
                 data-magnetic="0.25"
                 onClick={() => loadRoutes(origin, airport)}
-                className="inline-flex items-center gap-1.5 border border-[#bfd0e6] bg-white px-3 py-1.5 text-xs font-bold text-[#1557a0]"
+                className="rounded-lg inline-flex items-center gap-1.5 border border-[var(--c-border)] bg-[var(--c-surface)] px-3 py-1.5 text-xs font-bold text-[var(--c-accent)]"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
                 Refresh
@@ -175,7 +141,7 @@ export default function Home() {
         {data && data.feedsOk && (!data.feedsOk.subway || !data.feedsOk.lirr) && (
           <div
             role="status"
-            className="border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900"
+            className="rounded-xl border border-[var(--c-warn)] bg-[var(--c-warn-soft)] p-4 text-sm text-[var(--c-warn)]"
           >
             Some city data didn&apos;t load (
             {[!data.feedsOk.subway && "MTA subway alerts", !data.feedsOk.lirr && "LIRR alerts"]
@@ -197,23 +163,23 @@ export default function Home() {
               return (
               <div
                 key={r.id}
-                className={`border bg-white p-5 space-y-2.5 ${
-                  idx === 0 ? "border-[#1557a0] border-2" : "border-[#bfd0e6]"
+                className={`rounded-xl border bg-[var(--c-surface)] p-5 space-y-2.5 ${
+                  idx === 0 ? "border-[var(--c-accent)] border-2" : "border-[var(--c-border)]"
                 }`}
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="bg-[#d7e5f7] px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#1557a0]">
+                      <span className="rounded-md bg-[var(--c-surface-2)] px-2 py-0.5 text-[13px] font-semibold text-[var(--c-accent)]">
                         {r.badge}
                       </span>
                       <span
                         className={`inline-flex items-center gap-1 font-mono text-[11px] font-bold ${
                           alertsUnknown
-                            ? "text-[#53657d]"
+                            ? "text-[var(--c-muted)]"
                             : r.status === "Good"
-                            ? "text-emerald-700"
-                            : "text-amber-700"
+                            ? "text-[var(--c-ok)]"
+                            : "text-[var(--c-warn)]"
                         }`}
                       >
                         {r.status === "Good" && !alertsUnknown ? (
@@ -228,25 +194,25 @@ export default function Home() {
                           : "Active MTA Alert"}
                       </span>
                     </div>
-                    <h2 className="dk-display mt-1.5 text-xl font-semibold text-[#102541]">
+                    <h2 className="dk-display mt-1.5 text-xl font-semibold text-[var(--c-ink)]">
                       {r.name}
                     </h2>
                   </div>
 
                   <div className="text-right font-mono">
-                    <div className="flex items-center justify-end gap-1 text-xl font-bold text-[#102541]">
-                      <Clock className="h-4 w-4 text-[#1557a0]" />~{r.estMins}m
+                    <div className="flex items-center justify-end gap-1 text-xl font-bold text-[var(--c-ink)]">
+                      <Clock className="h-4 w-4 text-[var(--c-accent)]" />~{r.estMins}m
                     </div>
-                    <div className="text-xs text-[#53657d]">{r.cost}</div>
+                    <div className="text-xs text-[var(--c-muted)]">{r.cost}</div>
                   </div>
                 </div>
 
-                <p className="text-sm text-[#53657d]">{r.steps}</p>
+                <p className="text-sm text-[var(--c-muted)]">{r.steps}</p>
 
                 {r.alerts.length > 0 && (
-                  <div className="border-t border-[#bfd0e6] pt-2 space-y-1">
+                  <div className="border-t border-[var(--c-border)] pt-2 space-y-1">
                     {r.alerts.map((al, i) => (
-                      <div key={i} className="bg-amber-50 px-3 py-1.5 text-xs text-amber-900">
+                      <div key={i} className="bg-[var(--c-warn-soft)] px-3 py-1.5 text-xs text-[var(--c-warn)]">
                         {al}
                       </div>
                     ))}
@@ -258,13 +224,13 @@ export default function Home() {
           </section>
         )}
 
-        <footer className="mt-14 flex flex-wrap items-center justify-between gap-2 border-t border-[#bfd0e6] pt-6 text-xs text-[#53657d]">
-          <span>Built by Drevic — Need a custom web app or site?</span>
+        <footer className="mt-14 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--c-border)] pt-6 text-xs text-[var(--c-muted)]">
+          <span>Built by Drevic. Need a custom web app or site?</span>
           <a
             href="https://drevic.com?ref=airport"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 font-semibold text-[#1557a0] hover:underline"
+            className="inline-flex items-center gap-1 font-semibold text-[var(--c-accent)] hover:underline"
           >
             drevic.com
             <ArrowUpRight className="h-3.5 w-3.5" />
