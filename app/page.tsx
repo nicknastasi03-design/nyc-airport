@@ -68,7 +68,7 @@ export default function Home() {
       <main className="mx-auto max-w-5xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14 space-y-8">
         <section className="grid gap-8 border-b border-[var(--c-border)] pb-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
           <div className="space-y-3">
-            <div className="text-[13px] font-semibold text-[var(--c-accent)]">
+            <div className="text-[0.8125rem] font-semibold text-[var(--c-accent)]">
               Live MTA + LIRR + Bus Comparator
             </div>
             <h1 data-reveal-text className="dk-display text-4xl font-semibold text-[var(--c-ink)] sm:text-5xl">
@@ -94,7 +94,7 @@ export default function Home() {
                   type="button"
                   onClick={() => setAirport(a)}
                   className={`flex items-center justify-center gap-1.5 py-3 text-sm font-bold border-r last:border-r-0 border-[var(--c-border)] ${
-                    airport === a ? "nn-key text-white" : "text-[var(--c-ink)] hover:bg-[var(--c-surface-2)]"
+                    airport === a ? "nn-key text-[var(--c-surface)]" : "text-[var(--c-ink)] hover:bg-[var(--c-surface-2)]"
                   }`}
                 >
                   <Plane className="h-3.5 w-3.5" />
@@ -109,7 +109,7 @@ export default function Home() {
                   type="button"
                   onClick={() => setOrigin("brooklyn")}
                   className={`rounded-md px-3 py-1 font-semibold ${
-                    origin === "brooklyn" ? "bg-[var(--c-graphite)] text-white" : "text-[var(--c-muted)]"
+                    origin === "brooklyn" ? "bg-[var(--c-graphite)] text-[var(--c-surface)]" : "text-[var(--c-muted)]"
                   }`}
                 >
                   From Brooklyn
@@ -118,7 +118,7 @@ export default function Home() {
                   type="button"
                   onClick={() => setOrigin("manhattan")}
                   className={`rounded-md px-3 py-1 font-semibold ${
-                    origin === "manhattan" ? "bg-[var(--c-graphite)] text-white" : "text-[var(--c-muted)]"
+                    origin === "manhattan" ? "bg-[var(--c-graphite)] text-[var(--c-surface)]" : "text-[var(--c-muted)]"
                   }`}
                 >
                   From Manhattan
@@ -170,11 +170,11 @@ export default function Home() {
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-md bg-[var(--c-surface-2)] px-2 py-0.5 text-[13px] font-semibold text-[var(--c-accent)]">
+                      <span className="rounded-md bg-[var(--c-surface-2)] px-2 py-0.5 text-[0.8125rem] font-semibold text-[var(--c-accent)]">
                         {r.badge}
                       </span>
                       <span
-                        className={`inline-flex items-center gap-1 font-mono text-[11px] font-bold ${
+                        className={`inline-flex items-center gap-1 font-mono text-[0.6875rem] font-bold ${
                           alertsUnknown
                             ? "text-[var(--c-muted)]"
                             : r.status === "Good"
