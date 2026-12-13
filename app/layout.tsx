@@ -12,9 +12,18 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://nycnow.app"),
   title: "NYC Airport — Fastest Way to JFK, LGA & EWR Right Now",
   description:
     "Compare live MTA Subway, LIRR, Q70/M60 bus, and NJ Transit routes to JFK, LaGuardia, and Newark right now.",
+  // This app also answers on its own domains. nycnow.app is the address search engines should index.
+  alternates: { canonical: "https://nycnow.app/airport" },
+  openGraph: {
+    type: "website",
+    siteName: "NYC Now",
+    url: "https://nycnow.app/airport",
+    locale: "en_US",
+  },
 };
 
 export default function RootLayout({
