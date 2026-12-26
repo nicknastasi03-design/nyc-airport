@@ -11,7 +11,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import MotionShell from "@/components/MotionShell";
-import ToolDrawing from "@/components/ToolDrawing";
+import ToolModel, { ToolLcd } from "@/components/ToolModel";
 
 interface RouteOption {
   id: string;
@@ -66,7 +66,7 @@ export default function Home() {
     <div className="min-h-screen overflow-x-hidden">
       <MotionShell />
       <main className="mx-auto max-w-5xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14 space-y-8">
-        <section className="grid gap-8 border-b border-[var(--c-border)] pb-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
+        <section className="nn-hero">
           <div className="space-y-3">
             <div className="text-[0.8125rem] font-semibold text-[var(--c-accent)]">
               Live MTA + LIRR + Bus Comparator
@@ -81,20 +81,22 @@ export default function Home() {
             </h1>
             <p className="max-w-xl text-base leading-relaxed text-[var(--c-muted)]">
               Checks live MTA Subway &amp; LIRR alerts in real time so you pick the fastest rail or
-              bus route instead of guessing—or paying $90 for an Uber.
+              bus route instead of guessing, or paying $90 for an Uber.
             </p>
           </div>
 
-          <div className="space-y-3">
-            <ToolDrawing className="mb-6 hidden lg:block" />
-            <div className="rounded-xl grid grid-cols-3 overflow-hidden border border-[var(--c-border)] bg-[var(--c-surface)]">
+          <ToolModel slug="airport" />
+          <div className="nn-deck">
+            <ToolLcd label={`${airport} from ${origin === "brooklyn" ? "Brooklyn" : "Manhattan"}`} value={data?.routes[0] ? `~${data.routes[0].estMins} min` : undefined} note={data?.routes[0] && !loading ? data.routes[0].name : "Checking live MTA and LIRR alerts"} busy={loading} />
+            <div className="nn-ctl">
+            <div className="nn-keys is-grid">
               {(["JFK", "LGA", "EWR"] as const).map((a) => (
                 <button
                   key={a}
                   type="button"
                   onClick={() => setAirport(a)}
-                  className={`flex items-center justify-center gap-1.5 py-3 text-sm font-bold border-r last:border-r-0 border-[var(--c-border)] ${
-                    airport === a ? "nn-key text-[var(--c-surface)]" : "text-[var(--c-ink)] hover:bg-[var(--c-surface-2)]"
+                  className={`nn-k ${
+                    airport === a ? "is-on" : ""
                   }`}
                 >
                   <Plane className="h-3.5 w-3.5" />
@@ -103,13 +105,13 @@ export default function Home() {
               ))}
             </div>
 
-            <div className="flex items-center justify-between gap-2">
-              <div className="rounded-xl inline-flex border border-[var(--c-border)] bg-[var(--c-surface)] p-1 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="nn-keys justify-self-start">
                 <button
                   type="button"
                   onClick={() => setOrigin("brooklyn")}
-                  className={`rounded-md px-3 py-1 font-semibold ${
-                    origin === "brooklyn" ? "bg-[var(--c-graphite)] text-[var(--c-surface)]" : "text-[var(--c-muted)]"
+                  className={`nn-k ${
+                    origin === "brooklyn" ? "is-on" : ""
                   }`}
                 >
                   From Brooklyn
@@ -117,8 +119,8 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={() => setOrigin("manhattan")}
-                  className={`rounded-md px-3 py-1 font-semibold ${
-                    origin === "manhattan" ? "bg-[var(--c-graphite)] text-[var(--c-surface)]" : "text-[var(--c-muted)]"
+                  className={`nn-k ${
+                    origin === "manhattan" ? "is-on" : ""
                   }`}
                 >
                   From Manhattan
@@ -129,11 +131,12 @@ export default function Home() {
                 type="button"
                 data-magnetic="0.25"
                 onClick={() => loadRoutes(origin, airport)}
-                className="rounded-lg inline-flex items-center gap-1.5 border border-[var(--c-border)] bg-[var(--c-surface)] px-3 py-1.5 text-xs font-bold text-[var(--c-accent)]"
+                className="nn-k"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
                 Refresh
               </button>
+            </div>
             </div>
           </div>
         </section>
@@ -141,7 +144,7 @@ export default function Home() {
         {data && data.feedsOk && (!data.feedsOk.subway || !data.feedsOk.lirr) && (
           <div
             role="status"
-            className="rounded-xl border border-[var(--c-warn)] bg-[var(--c-warn-soft)] p-4 text-sm text-[var(--c-warn)]"
+            className="nn-note bg-[var(--c-warn-soft)] p-4 text-sm text-[var(--c-warn)]"
           >
             Some city data didn&apos;t load (
             {[!data.feedsOk.subway && "MTA subway alerts", !data.feedsOk.lirr && "LIRR alerts"]
@@ -163,11 +166,11 @@ export default function Home() {
               return (
               <div
                 key={r.id}
-                className={`rounded-xl border bg-[var(--c-surface)] p-5 space-y-2.5 ${
-                  idx === 0 ? "border-[var(--c-accent)] border-2" : "border-[var(--c-border)]"
+                className={`nn-sheet space-y-2.5 ${
+                  idx === 0 ? "is-lead" : ""
                 }`}
               >
-                <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="flex items-start justify-between gap-4">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="rounded-md bg-[var(--c-surface-2)] px-2 py-0.5 text-[0.8125rem] font-semibold text-[var(--c-accent)]">
@@ -199,7 +202,7 @@ export default function Home() {
                     </h2>
                   </div>
 
-                  <div className="text-right font-mono">
+                  <div className="shrink-0 text-right font-mono">
                     <div className="flex items-center justify-end gap-1 text-xl font-bold text-[var(--c-ink)]">
                       <Clock className="h-4 w-4 text-[var(--c-accent)]" />~{r.estMins}m
                     </div>
