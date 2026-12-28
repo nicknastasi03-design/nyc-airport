@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const maxDuration = 30;
 
+// Fares checked 2026-12-28: subway $3.00, AirTrain JFK $8.75, LIRR CityTicket $5.25 off-peak / $7.25 peak.
+// The Newark fares below were not confirmed. AirTrain prices may rise in 2027.
+
 const SUBWAY_ALERTS_URL =
   "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/camsys%2Fsubway-alerts.json";
 const LIRR_ALERTS_URL =
@@ -85,7 +88,7 @@ export async function GET(request: NextRequest) {
         name: "LIRR (Atlantic Terminal) → Jamaica → AirTrain",
         steps: "B/Q/2/3 to Atlantic → LIRR to Jamaica (19m) → AirTrain",
         estMins: lirrHasDelay ? 58 : 42,
-        cost: "$13.50–$15.50",
+        cost: "$14.00–$16.00",
         status: lirrHasDelay ? "Caution" : "Good",
         alerts: lirrAlerts.slice(0, 2).map((a) => a.header),
         badge: lirrHasDelay ? "Check LIRR" : "Fastest",
@@ -95,7 +98,7 @@ export async function GET(request: NextRequest) {
         name: "A Train (Far Rockaway) → Howard Beach → AirTrain",
         steps: "Subway to Nostrand/Hoyt-Schermerhorn → A to Howard Beach → AirTrain",
         estMins: aAlerts.length ? 75 : 58,
-        cost: "$11.40",
+        cost: "$11.75",
         status: aAlerts.length ? "Caution" : "Good",
         alerts: aAlerts.map((a) => a.header),
         badge: "Cheapest",
@@ -105,7 +108,7 @@ export async function GET(request: NextRequest) {
         name: "2/3/B/Q → E Train → Sutphin Blvd → AirTrain",
         steps: "Connect to E train → Sutphin Blvd-Archer Av → AirTrain",
         estMins: eAlerts.length || bqAlerts.length ? 78 : 65,
-        cost: "$11.40",
+        cost: "$11.75",
         status: eAlerts.length ? "Caution" : "Good",
         alerts: [...eAlerts, ...bqAlerts].slice(0, 2).map((a) => a.header),
         badge: "Backup",
@@ -116,7 +119,7 @@ export async function GET(request: NextRequest) {
         name: "LIRR (Penn / Grand Central) → Jamaica → AirTrain",
         steps: "LIRR CityTicket/Peak to Jamaica (20m) → JFK AirTrain",
         estMins: lirrHasDelay ? 52 : 36,
-        cost: "$13.50–$15.50",
+        cost: "$14.00–$16.00",
         status: lirrHasDelay ? "Caution" : "Good",
         alerts: lirrAlerts.slice(0, 2).map((a) => a.header),
         badge: lirrHasDelay ? "Check LIRR" : "Fastest",
@@ -126,7 +129,7 @@ export async function GET(request: NextRequest) {
         name: "E Train → Sutphin Blvd-Archer Av → AirTrain",
         steps: "Direct E train from Midtown → Sutphin Blvd → AirTrain",
         estMins: eAlerts.length ? 68 : 54,
-        cost: "$11.40",
+        cost: "$11.75",
         status: eAlerts.length ? "Caution" : "Good",
         alerts: eAlerts.map((a) => a.header),
         badge: "Cheapest",
@@ -136,7 +139,7 @@ export async function GET(request: NextRequest) {
         name: "A Train (Far Rockaway) → Howard Beach → AirTrain",
         steps: "Direct A train from Lower Manhattan/Penn → Howard Beach → AirTrain",
         estMins: aAlerts.length ? 74 : 62,
-        cost: "$11.40",
+        cost: "$11.75",
         status: aAlerts.length ? "Caution" : "Good",
         alerts: aAlerts.map((a) => a.header),
         badge: "One-Seat",
@@ -151,17 +154,17 @@ export async function GET(request: NextRequest) {
       name: "Subway to Jackson Hts → Free Q70 LaGuardia Link",
       steps: "E/F/M/R/7 to 74 St-Jackson Hts → Free Q70 SBS nonstop to LGA",
       estMins: efmrAlerts.length ? 62 : origin === "brooklyn" ? 54 : 38,
-      cost: "$2.90",
+      cost: "$3.00",
       status: efmrAlerts.length ? "Caution" : "Good",
       alerts: efmrAlerts.map((a) => a.header),
-      badge: "Fastest & $2.90",
+      badge: "Fastest & $3.00",
     });
     routes.push({
       id: "m60-125",
       name: "M60 SBS (125th St / Astoria Blvd) → LGA",
       steps: "2/3/4/5/6/A/B/C/D to 125 St (or N/W to Astoria Blvd) → M60 SBS",
       estMins: nqAlerts.length ? 68 : 52,
-      cost: "$2.90",
+      cost: "$3.00",
       status: nqAlerts.length ? "Caution" : "Good",
       alerts: nqAlerts.map((a) => a.header),
       badge: "Uptown / Astoria",
