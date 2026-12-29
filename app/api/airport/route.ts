@@ -14,10 +14,18 @@ const LIRR_ALERTS_URL =
 interface MtaEntity {
   id?: string;
   alert?: {
+    active_period?: Array<{ start?: number | string; end?: number | string }>;
     informed_entity?: Array<{ route_id?: string }>;
     header_text?: { translation?: Array<{ text?: string }> };
     effect?: string;
   };
+}
+
+/** The feed also carries work planned weeks ahead. Only what is in effect right now changes a trip today. */
+function inEffect(e: MtaEntity): boolean {
+  const now = Date.now() / 1000;
+  const spans = e.alert?.active_period ?? [];
+  return !spans.length || spans.some((p) => Number(p.start || 0) <= now && now < (Number(p.end) || Infinity));
 }
 
 async function fetchJson<T>(url: string): Promise<T> {
@@ -45,14 +53,14 @@ export async function GET(request: NextRequest) {
     fetchJson<{ entity?: MtaEntity[] }>(LIRR_ALERTS_URL),
   ]);
 
-  const subwayAlerts = (subRes.status === "fulfilled" ? subRes.value.entity || [] : []).map((e) => ({
+  const subwayAlerts = (subRes.status === "fulfilled" ? subRes.value.entity || [] : []).filter(inEffect).map((e) => ({
     id: e.id || "",
     routes: (e.alert?.informed_entity || []).map((x) => x.route_id).filter(Boolean) as string[],
     header: e.alert?.header_text?.translation?.[0]?.text || "",
     effect: e.alert?.effect || "ALERT",
   }));
 
-  const lirrAlerts = (lirrRes.status === "fulfilled" ? lirrRes.value.entity || [] : []).map((e) => ({
+  const lirrAlerts = (lirrRes.status === "fulfilled" ? lirrRes.value.entity || [] : []).filter(inEffect).map((e) => ({
     id: e.id || "",
     header: e.alert?.header_text?.translation?.[0]?.text || "",
     effect: e.alert?.effect || "ALERT",
