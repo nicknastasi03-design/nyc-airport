@@ -3,7 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 export const maxDuration = 30;
 
 // Fares checked 2026-12-28: subway $3.00, AirTrain JFK $8.75, LIRR CityTicket $5.25 off-peak / $7.25 peak.
-// The Newark fares below were not confirmed. AirTrain prices may rise in 2027.
+// Checked 2026-12-29: NJ Transit NY Penn to Newark Airport $17.25 (includes AirTrain). PATH fare not confirmed.
+// AirTrain prices may rise in 2027.
 
 const SUBWAY_ALERTS_URL =
   "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/camsys%2Fsubway-alerts.json";
@@ -60,9 +61,8 @@ export async function GET(request: NextRequest) {
   const findRouteAlerts = (routes: string[]) =>
     subwayAlerts.filter((a) => a.routes.some((r) => routes.includes(r))).slice(0, 3);
 
-  const lirrHasDelay = lirrAlerts.some((a) =>
-    /delay|suspend|cancel|jamaica|atlantic|penn|grand central/i.test(a.header)
-  );
+  const lirrDelays = lirrAlerts.filter((a) => /delay|suspend|cancel/i.test(a.header));
+  const lirrHasDelay = lirrDelays.length > 0;
 
   type RouteOption = {
     id: string;
@@ -87,17 +87,17 @@ export async function GET(request: NextRequest) {
         id: "lirr-atlantic",
         name: "LIRR (Atlantic Terminal) → Jamaica → AirTrain",
         steps: "B/Q/2/3 to Atlantic → LIRR to Jamaica (19m) → AirTrain",
-        estMins: lirrHasDelay ? 58 : 42,
-        cost: "$14.00–$16.00",
+        estMins: lirrHasDelay ? 66 : 50,
+        cost: "$14–$16, +$3 subway",
         status: lirrHasDelay ? "Caution" : "Good",
-        alerts: lirrAlerts.slice(0, 2).map((a) => a.header),
+        alerts: lirrDelays.slice(0, 2).map((a) => a.header),
         badge: lirrHasDelay ? "Check LIRR" : "Fastest",
       });
       routes.push({
         id: "a-howard",
         name: "A Train (Far Rockaway) → Howard Beach → AirTrain",
         steps: "Subway to Nostrand/Hoyt-Schermerhorn → A to Howard Beach → AirTrain",
-        estMins: aAlerts.length ? 75 : 58,
+        estMins: aAlerts.length ? 77 : 60,
         cost: "$11.75",
         status: aAlerts.length ? "Caution" : "Good",
         alerts: aAlerts.map((a) => a.header),
@@ -109,7 +109,7 @@ export async function GET(request: NextRequest) {
         steps: "Connect to E train → Sutphin Blvd-Archer Av → AirTrain",
         estMins: eAlerts.length || bqAlerts.length ? 78 : 65,
         cost: "$11.75",
-        status: eAlerts.length ? "Caution" : "Good",
+        status: eAlerts.length || bqAlerts.length ? "Caution" : "Good",
         alerts: [...eAlerts, ...bqAlerts].slice(0, 2).map((a) => a.header),
         badge: "Backup",
       });
@@ -118,10 +118,10 @@ export async function GET(request: NextRequest) {
         id: "lirr-penn",
         name: "LIRR (Penn / Grand Central) → Jamaica → AirTrain",
         steps: "LIRR CityTicket/Peak to Jamaica (20m) → JFK AirTrain",
-        estMins: lirrHasDelay ? 52 : 36,
+        estMins: lirrHasDelay ? 46 : 30,
         cost: "$14.00–$16.00",
         status: lirrHasDelay ? "Caution" : "Good",
-        alerts: lirrAlerts.slice(0, 2).map((a) => a.header),
+        alerts: lirrDelays.slice(0, 2).map((a) => a.header),
         badge: lirrHasDelay ? "Check LIRR" : "Fastest",
       });
       routes.push({
@@ -138,7 +138,7 @@ export async function GET(request: NextRequest) {
         id: "a-howard",
         name: "A Train (Far Rockaway) → Howard Beach → AirTrain",
         steps: "Direct A train from Lower Manhattan/Penn → Howard Beach → AirTrain",
-        estMins: aAlerts.length ? 74 : 62,
+        estMins: aAlerts.length ? 72 : 60,
         cost: "$11.75",
         status: aAlerts.length ? "Caution" : "Good",
         alerts: aAlerts.map((a) => a.header),
@@ -152,12 +152,12 @@ export async function GET(request: NextRequest) {
     routes.push({
       id: "q70-jackson",
       name: "Subway to Jackson Hts → Free Q70 LaGuardia Link",
-      steps: "E/F/M/R/7 to 74 St-Jackson Hts → Free Q70 SBS nonstop to LGA",
+      steps: "E/F/M/R/7 to 74 St-Jackson Hts → Free Q70 bus to LGA Terminals B and C",
       estMins: efmrAlerts.length ? 62 : origin === "brooklyn" ? 54 : 38,
       cost: "$3.00",
       status: efmrAlerts.length ? "Caution" : "Good",
       alerts: efmrAlerts.map((a) => a.header),
-      badge: "Fastest & $3.00",
+      badge: "$3.00, free Q70",
     });
     routes.push({
       id: "m60-125",
@@ -175,21 +175,21 @@ export async function GET(request: NextRequest) {
       id: "njt-penn",
       name: "NJ Transit (Penn Station) → EWR AirTrain",
       steps: "Subway to Penn Station → NJ Transit NEC/NJCL to Newark Airport → AirTrain",
-      estMins: aceAlerts.length ? 55 : origin === "brooklyn" ? 52 : 36,
-      cost: "~$16.00",
+      estMins: aceAlerts.length ? 55 : origin === "brooklyn" ? 52 : 30,
+      cost: origin === "brooklyn" ? "$20.25 with subway" : "$17.25",
       status: aceAlerts.length ? "Caution" : "Good",
       alerts: aceAlerts.map((a) => a.header),
       badge: "Fastest",
     });
     routes.push({
       id: "path-newark",
-      name: "PATH (WTC) → Newark Penn → NJT / Bus 62",
-      steps: "PATH from WTC to Newark Penn (22m) → Bus 62 or 1-stop NJT to EWR",
+      name: "PATH (WTC) → Newark Penn → NJ Transit",
+      steps: "PATH from WTC to Newark Penn → NJ Transit to Newark Airport station → AirTrain",
       estMins: 58,
-      cost: "$4.60–$11",
+      cost: "About $12 + PATH fare",
       status: "Good",
       alerts: [],
-      badge: "Cheapest",
+      badge: "Via PATH",
     });
   }
 

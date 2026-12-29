@@ -69,19 +69,19 @@ export default function Tool({ children }: { children?: ReactNode }) {
         <section className="nn-hero">
           <div className="space-y-3">
             <div className="text-[0.8125rem] font-semibold text-[var(--c-accent)]">
-              Live MTA + LIRR + Bus Comparator
+              Subway and LIRR alerts, live
             </div>
             <h1 data-reveal-text className="dk-display text-4xl font-semibold text-[var(--c-ink)] sm:text-5xl">
               <span className="line-mask">
-                <span className="reveal-item">Fastest way to</span>
+                <span className="reveal-item">How to get to</span>
               </span>{" "}
               <span className="line-mask">
-                <span className="reveal-item">JFK, LGA &amp; EWR.</span>
+                <span className="reveal-item">JFK, LaGuardia &amp; Newark.</span>
               </span>
             </h1>
             <p className="max-w-xl text-base leading-relaxed text-[var(--c-muted)]">
-              Checks live MTA Subway &amp; LIRR alerts in real time so you pick the fastest rail or
-              bus route instead of guessing, or paying $90 for an Uber.
+              By train to JFK: subway or LIRR, then the AirTrain, $11.75 to $16. LaGuardia: $3 by
+              subway and bus. Newark: NJ Transit from Penn Station, $17.25.
             </p>
           </div>
 
@@ -158,11 +158,18 @@ export default function Tool({ children }: { children?: ReactNode }) {
           <section aria-live="polite" aria-busy={loading} className="space-y-3">
             {data.routes.map((r, idx) => {
               const alertsUnknown =
-                r.id === "path-newark"
-                  ? false
-                  : r.id.startsWith("lirr")
+                r.id.startsWith("lirr")
                   ? data.feedsOk?.lirr === false
                   : data.feedsOk?.subway === false;
+              // NJ Transit, PATH and bus alerts are not read, so never show those routes as clear.
+              const notChecked =
+                r.id === "path-newark"
+                  ? "PATH and NJ Transit alerts not checked"
+                  : r.id === "njt-penn" && r.status === "Good"
+                  ? "NJ Transit alerts not checked"
+                  : (r.id === "q70-jackson" || r.id === "m60-125") && r.status === "Good"
+                  ? "Bus alerts not checked"
+                  : null;
               return (
               <div
                 key={r.id}
@@ -178,22 +185,26 @@ export default function Tool({ children }: { children?: ReactNode }) {
                       </span>
                       <span
                         className={`inline-flex items-center gap-1 font-mono text-[0.6875rem] font-bold ${
-                          alertsUnknown
+                          alertsUnknown || notChecked
                             ? "text-[var(--c-muted)]"
                             : r.status === "Good"
                             ? "text-[var(--c-ok)]"
                             : "text-[var(--c-warn)]"
                         }`}
                       >
-                        {r.status === "Good" && !alertsUnknown ? (
+                        {r.status === "Good" && !alertsUnknown && !notChecked ? (
                           <CheckCircle2 className="h-3.5 w-3.5" />
                         ) : (
                           <AlertTriangle className="h-3.5 w-3.5" />
                         )}
-                        {alertsUnknown
+                        {alertsUnknown && r.id !== "path-newark"
                           ? "Alert status unavailable"
+                          : notChecked
+                          ? notChecked
                           : r.status === "Good"
-                          ? "No Active Alerts"
+                          ? r.id.startsWith("lirr")
+                            ? "No LIRR Delay Alerts"
+                            : "No Active Alerts"
                           : "Active MTA Alert"}
                       </span>
                     </div>

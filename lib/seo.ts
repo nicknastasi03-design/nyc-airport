@@ -3,27 +3,35 @@ export const SITE = {
   slug: "airport",
   name: "NYC Airport",
   url: "https://nycnow.app/airport",
-  title: "Fastest Way to JFK, LaGuardia & Newark Now | NYC Now",
-  description: "Compare train and bus routes from Manhattan or Brooklyn to JFK, LaGuardia and Newark, with travel times and current subway and LIRR alerts.",
+  title: "How to Get to JFK, LaGuardia & Newark by Train or Bus",
+  description: "Train and bus routes to JFK, LaGuardia and Newark with fares: $11.75 to JFK by subway, $3 to LaGuardia, $17.25 to Newark from Penn Station.",
   tagline: "Compares public transit routes from New York City to JFK, LaGuardia and Newark.",
 };
 
 export const FAQ: Array<{ q: string; a: string }> = [
   {
-    "q": "What is the fastest way to JFK by train?",
-    "a": "Usually the LIRR to Jamaica and then the AirTrain. From Manhattan you can board at Penn Station or Grand Central, and from Brooklyn at Atlantic Terminal. The subway costs less: take the E to Sutphin Blvd or the A to Howard Beach, then the AirTrain."
+    "q": "How do I get to JFK by train from Manhattan?",
+    "a": "Take the LIRR from Penn Station or Grand Central Madison to Jamaica, then the AirTrain: about 30 minutes, $14 off-peak or $16 peak. Or take the E to Sutphin Blvd, then the AirTrain: about 50 to 55 minutes, $11.75."
   },
   {
-    "q": "Is there a subway to LaGuardia?",
-    "a": "No subway line goes to LaGuardia. Take the E, F, M, R or 7 to Jackson Heights and change to the free Q70 bus. From Upper Manhattan, the M60 bus goes there from 125th Street."
+    "q": "How much is the AirTrain at JFK, and do kids pay?",
+    "a": "It is $8.75 each way between the airport and Jamaica or Howard Beach. Children under 5 ride free. Riding between terminals is free."
+  },
+  {
+    "q": "What is the cheapest way to JFK from Brooklyn?",
+    "a": "The subway, then the AirTrain, for $11.75. From Downtown Brooklyn, take a Far Rockaway-bound A from Hoyt-Schermerhorn to Howard Beach (not a Lefferts Blvd A) and allow 60 minutes or more. From Bushwick or East Williamsburg, take the J or Z to Jamaica, about 50 minutes."
+  },
+  {
+    "q": "What is the cheapest way to LaGuardia?",
+    "a": "$3. Take the subway to Jackson Heights-Roosevelt Av and change to the free Q70 bus, which serves Terminals B and C. The M60 bus from 125th Street in Harlem serves Terminals A, B and C. No subway line goes to LaGuardia."
   },
   {
     "q": "How do I get to Newark Airport from Manhattan?",
-    "a": "Take NJ Transit from Penn Station to the Newark Airport station, then the AirTrain to your terminal. The PATH train from the World Trade Center to Newark Penn Station plus a bus costs less and takes longer."
+    "a": "Take NJ Transit from Penn Station to Newark Airport station, about 30 minutes, then the AirTrain. The $17.25 adult ticket includes the AirTrain, which costs $8.75 without an NJ Transit or Amtrak ticket. You can also take PATH to Newark Penn Station and change to NJ Transit. During AirTrain construction, shuttle buses may replace it, so check the airport advisories and leave extra time."
   },
   {
     "q": "Are the travel times live?",
-    "a": "The times are typical ones, raised when there is an alert on that route. The subway and LIRR alerts come straight from the MTA. Leave extra time for a flight."
+    "a": "No. They are typical times. The tool adds time for MTA subway alerts and LIRR delay alerts. It does not read bus, NJ Transit or PATH alerts. Leave extra time for a flight."
   },
   {
     "q": "Is NYC Airport free, and who makes it?",
