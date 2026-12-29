@@ -1,6 +1,7 @@
 "use client";
 
 import { BASE } from "@/lib/base";
+import { steadyFetch } from "@/lib/load";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   AlertTriangle,
@@ -36,6 +37,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
   const [origin, setOrigin] = useState<"brooklyn" | "manhattan">("brooklyn");
   const [airport, setAirport] = useState<"JFK" | "LGA" | "EWR">("JFK");
   const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [data, setData] = useState<AirportResponse | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -44,14 +46,18 @@ export default function Tool({ children }: { children?: ReactNode }) {
     const controller = new AbortController();
     abortRef.current = controller;
     setLoading(true);
+    setFailed(false);
     try {
-      const res = await fetch(
+      const res = await steadyFetch(
         `${BASE}/api/airport?origin=${encodeURIComponent(orig)}&airport=${encodeURIComponent(air)}`,
         { signal: controller.signal }
       );
-      if (res.ok) setData((await res.json()) as AirportResponse);
+      if (!res.ok) throw new Error(String(res.status));
+      setData((await res.json()) as AirportResponse);
     } catch (e) {
       if (e instanceof DOMException && e.name === "AbortError") return;
+      setData(null);
+      setFailed(true);
     } finally {
       if (abortRef.current === controller) setLoading(false);
     }
@@ -87,7 +93,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
 
           <ToolModel slug="airport" />
           <div className="nn-deck">
-            <ToolLcd label={`${airport} from ${origin === "brooklyn" ? "Brooklyn" : "Manhattan"}`} value={data?.routes[0] ? `~${data.routes[0].estMins} min` : undefined} note={data?.routes[0] && !loading ? data.routes[0].name : "Checking live MTA and LIRR alerts"} busy={loading} />
+            <ToolLcd label={`${airport} from ${origin === "brooklyn" ? "Brooklyn" : "Manhattan"}`} value={data?.routes[0] ? `~${data.routes[0].estMins} min` : undefined} note={data?.routes[0] && !loading ? data.routes[0].name : failed ? "The live alerts didn't load. Press Refresh to try again" : "Checking live MTA and LIRR alerts"} busy={loading} />
             <div className="nn-ctl">
             <div className="nn-keys is-grid">
               {(["JFK", "LGA", "EWR"] as const).map((a) => (
