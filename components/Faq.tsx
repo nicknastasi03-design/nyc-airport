@@ -132,10 +132,10 @@ export default function Faq(): ReactNode {
         <h2 id="related-heading" className="dk-display text-2xl font-semibold sm:text-3xl">
           Related tools
         </h2>
-        <ul className="mt-3 space-y-2 text-sm text-[var(--c-muted)]">
+        <ul className="mt-3 text-sm text-[var(--c-muted)]">
           {RELATED.map((r) => (
             <li key={r.slug}>
-              <a href={r.slug === "subway" ? "https://nycsubway.app/" : `https://nycnow.app/${r.slug}`} className="inline-block py-1 font-semibold text-[var(--c-accent)] hover:underline">
+              <a href={r.slug === "subway" ? "https://nycsubway.app/" : `https://nycnow.app/${r.slug}`} className="inline-flex min-h-11 items-center font-semibold text-[var(--c-accent)] hover:underline">
                 {r.name}
               </a>
               : {r.what}

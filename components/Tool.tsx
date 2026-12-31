@@ -232,7 +232,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
                 {r.alerts.length > 0 && (
                   <div className="border-t border-[var(--c-border)] pt-2 space-y-1">
                     {r.alerts.map((al, i) => (
-                      <div key={i} className="bg-[var(--c-warn-soft)] px-3 py-1.5 text-xs text-[var(--c-warn)]">
+                      <div key={i} className="border-l-[3px] border-l-[var(--c-ink)] bg-[var(--c-surface)] px-3 py-1.5 text-xs text-[var(--c-ink)]">
                         {al}
                       </div>
                     ))}

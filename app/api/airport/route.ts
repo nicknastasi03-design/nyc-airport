@@ -35,7 +35,8 @@ async function fetchJson<T>(url: string): Promise<T> {
     const res = await fetch(url, {
       headers: { Accept: "application/json", "User-Agent": "NYCAirport/1.0" },
       signal: controller.signal,
-      next: { revalidate: 60 },
+      // Never stored: Next would hand the first visitor after a quiet spell an answer of any age.
+      cache: "no-store",
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return (await res.json()) as T;
