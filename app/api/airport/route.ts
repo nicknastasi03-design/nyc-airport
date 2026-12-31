@@ -76,7 +76,7 @@ export async function GET(request: NextRequest) {
   type RouteOption = {
     id: string;
     name: string;
-    steps: string;
+    steps: string[];
     estMins: number;
     cost: string;
     status: "Good" | "Caution" | "Delayed";
@@ -94,8 +94,8 @@ export async function GET(request: NextRequest) {
     if (origin === "brooklyn") {
       routes.push({
         id: "lirr-atlantic",
-        name: "LIRR (Atlantic Terminal) → Jamaica → AirTrain",
-        steps: "B/Q/2/3 to Atlantic → LIRR to Jamaica (19m) → AirTrain",
+        name: "LIRR from Atlantic Terminal, then AirTrain",
+        steps: ["B, Q, 2 or 3 to Atlantic", "LIRR to Jamaica, 19 min", "AirTrain to JFK"],
         estMins: lirrHasDelay ? 66 : 50,
         cost: "$14–$16, +$3 subway",
         status: lirrHasDelay ? "Caution" : "Good",
@@ -104,8 +104,8 @@ export async function GET(request: NextRequest) {
       });
       routes.push({
         id: "a-howard",
-        name: "A Train (Far Rockaway) → Howard Beach → AirTrain",
-        steps: "Subway to Nostrand/Hoyt-Schermerhorn → A to Howard Beach → AirTrain",
+        name: "A train to Howard Beach, then AirTrain",
+        steps: ["Subway to Nostrand or Hoyt-Schermerhorn", "Far Rockaway A to Howard Beach", "AirTrain to JFK"],
         estMins: aAlerts.length ? 77 : 60,
         cost: "$11.75",
         status: aAlerts.length ? "Caution" : "Good",
@@ -114,8 +114,8 @@ export async function GET(request: NextRequest) {
       });
       routes.push({
         id: "e-sutphin",
-        name: "2/3/B/Q → E Train → Sutphin Blvd → AirTrain",
-        steps: "Connect to E train → Sutphin Blvd-Archer Av → AirTrain",
+        name: "2, 3, B or Q to the E, then AirTrain",
+        steps: ["2, 3, B or Q, then change to the E", "E to Sutphin Blvd-Archer Av", "AirTrain to JFK"],
         estMins: eAlerts.length || bqAlerts.length ? 78 : 65,
         cost: "$11.75",
         status: eAlerts.length || bqAlerts.length ? "Caution" : "Good",
@@ -125,8 +125,8 @@ export async function GET(request: NextRequest) {
     } else {
       routes.push({
         id: "lirr-penn",
-        name: "LIRR (Penn / Grand Central) → Jamaica → AirTrain",
-        steps: "LIRR CityTicket/Peak to Jamaica (20m) → JFK AirTrain",
+        name: "LIRR from Penn or Grand Central, then AirTrain",
+        steps: ["LIRR to Jamaica, 20 min, CityTicket or peak fare", "AirTrain to JFK"],
         estMins: lirrHasDelay ? 46 : 30,
         cost: "$14.00–$16.00",
         status: lirrHasDelay ? "Caution" : "Good",
@@ -135,8 +135,8 @@ export async function GET(request: NextRequest) {
       });
       routes.push({
         id: "e-sutphin",
-        name: "E Train → Sutphin Blvd-Archer Av → AirTrain",
-        steps: "Direct E train from Midtown → Sutphin Blvd → AirTrain",
+        name: "E train to Sutphin Blvd, then AirTrain",
+        steps: ["E train straight from Midtown to Sutphin Blvd-Archer Av", "AirTrain to JFK"],
         estMins: eAlerts.length ? 68 : 54,
         cost: "$11.75",
         status: eAlerts.length ? "Caution" : "Good",
@@ -145,13 +145,13 @@ export async function GET(request: NextRequest) {
       });
       routes.push({
         id: "a-howard",
-        name: "A Train (Far Rockaway) → Howard Beach → AirTrain",
-        steps: "Direct A train from Lower Manhattan/Penn → Howard Beach → AirTrain",
+        name: "A train to Howard Beach, then AirTrain",
+        steps: ["Far Rockaway A straight from Lower Manhattan or Penn to Howard Beach", "AirTrain to JFK"],
         estMins: aAlerts.length ? 72 : 60,
         cost: "$11.75",
         status: aAlerts.length ? "Caution" : "Good",
         alerts: aAlerts.map((a) => a.header),
-        badge: "One-Seat",
+        badge: "No subway change",
       });
     }
   } else if (airport === "LGA") {
@@ -160,18 +160,18 @@ export async function GET(request: NextRequest) {
 
     routes.push({
       id: "q70-jackson",
-      name: "Subway to Jackson Hts → Free Q70 LaGuardia Link",
-      steps: "E/F/M/R/7 to 74 St-Jackson Hts → Free Q70 bus to LGA Terminals B and C",
+      name: "Subway to Jackson Heights, then the free Q70 bus",
+      steps: ["E, F, M, R or 7 to 74 St-Jackson Hts", "Free Q70 LaGuardia Link bus to Terminals B and C"],
       estMins: efmrAlerts.length ? 62 : origin === "brooklyn" ? 54 : 38,
       cost: "$3.00",
       status: efmrAlerts.length ? "Caution" : "Good",
       alerts: efmrAlerts.map((a) => a.header),
-      badge: "$3.00, free Q70",
+      badge: "Free bus",
     });
     routes.push({
       id: "m60-125",
-      name: "M60 SBS (125th St / Astoria Blvd) → LGA",
-      steps: "2/3/4/5/6/A/B/C/D to 125 St (or N/W to Astoria Blvd) → M60 SBS",
+      name: "M60 bus from 125th St or Astoria Blvd",
+      steps: ["2, 3, 4, 5, 6, A, B, C or D to 125 St, or N or W to Astoria Blvd", "M60 SBS bus to LaGuardia"],
       estMins: nqAlerts.length ? 68 : 52,
       cost: "$3.00",
       status: nqAlerts.length ? "Caution" : "Good",
@@ -182,8 +182,8 @@ export async function GET(request: NextRequest) {
     const aceAlerts = findRouteAlerts(["A", "C", "E", "1", "2", "3"]);
     routes.push({
       id: "njt-penn",
-      name: "NJ Transit (Penn Station) → EWR AirTrain",
-      steps: "Subway to Penn Station → NJ Transit NEC/NJCL to Newark Airport → AirTrain",
+      name: "NJ Transit from Penn Station, then AirTrain",
+      steps: ["Subway to Penn Station", "NJ Transit Northeast Corridor or North Jersey Coast train to Newark Airport", "AirTrain to your terminal"],
       estMins: aceAlerts.length ? 55 : origin === "brooklyn" ? 52 : 30,
       cost: origin === "brooklyn" ? "$20.25 with subway" : "$17.25",
       status: aceAlerts.length ? "Caution" : "Good",
@@ -192,8 +192,8 @@ export async function GET(request: NextRequest) {
     });
     routes.push({
       id: "path-newark",
-      name: "PATH (WTC) → Newark Penn → NJ Transit",
-      steps: "PATH from WTC to Newark Penn → NJ Transit to Newark Airport station → AirTrain",
+      name: "PATH from World Trade Center, then NJ Transit",
+      steps: ["PATH from WTC to Newark Penn", "NJ Transit to Newark Airport station", "AirTrain to your terminal"],
       estMins: 58,
       cost: "About $12 + PATH fare",
       status: "Good",

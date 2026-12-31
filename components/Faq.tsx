@@ -66,7 +66,7 @@ export default function Faq(): ReactNode {
           Airport fares and typical times
         </h2>
         <div className="nn-sheet mt-4 overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table className="ap-fares w-full text-left text-sm">
             <thead>
               <tr>
                 {["Trip", "Route", "Fare", "Time"].map((h) => (
