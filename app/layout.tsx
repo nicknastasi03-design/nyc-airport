@@ -36,7 +36,7 @@ export default function RootLayout({
         <link rel="stylesheet" href="/airport/motion.css?v=2" />
         {/* plain script, not next/script: the page-to-page move starts before first paint */}
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
-        <script src="/airport/motion.js?v=3" />
+        <script src="/airport/motion.js?v=4" />
       </head>
       <body
         data-cat="transit"
