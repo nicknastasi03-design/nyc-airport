@@ -93,6 +93,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
                 note={`about, from ${BOROUGH[data.origin]} to ${AIRPORT_NAME[data.airport]}`}
                 label={best.name}
                 busy={loading}
+                share={down ? null : { slug: "airport", title: trip, answer: `About ${best.estMins} min`, notes: [`${best.name}.`, "An estimate from live MTA and LIRR alerts when this was checked."] }}
               />
             ) : failed && !loading ? (
               <ToolLcd value="No answer." note="The live alerts didn't load." label={trip} />
